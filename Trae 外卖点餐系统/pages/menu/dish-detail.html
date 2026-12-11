@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>菜品详情 - 美味餐厅</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="../../style.css">
+    <style>
+        /* 菜品详情页自定义样式 */
+        .page-banner {
+            background: linear-gradient(135deg, #FF8C00, #FFB74D);
+            color: white;
+            padding: 60px 0;
+            text-align: center;
+        }
+
+        .page-banner h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .page-banner p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .detail-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .detail-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            margin-bottom: 60px;
+        }
+
+        .detail-image {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .detail-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            aspect-ratio: 4/3;
+        }
+
+        .detail-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-tags {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .detail-tag {
+            padding: 6px 16px;
+            background: #fff5e6;
+            color: #FF8C00;
+            border-radius: 15px;
+            font-size: 14px;
+        }
+
+        .detail-title {
+            font-size: 36px;
+            color: #333;
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+
+        .detail-meta {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 24px;
+            align-items: center;
+        }
+
+        .detail-rating {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 16px;
+            color: #f39c12;
+        }
+
+        .detail-sales {
+            color: #999;
+            font-size: 15px;
+        }
+
+        .detail-desc {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .detail-price {
+            margin-bottom: 30px;
+        }
+
+        .detail-price .current {
+            font-size: 36px;
+            color: #FF8C00;
+            font-weight: 700;
+        }
+
+        .detail-price .original {
+            color: #999;
+            text-decoration: line-through;
+            margin-left: 16px;
+            font-size: 20px;
+        }
+
+        .detail-section {
+            margin-bottom: 24px;
+        }
+
+        .detail-section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .flavor-options {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .flavor-option {
+            padding: 12px 24px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 15px;
+        }
+
+        .flavor-option:hover {
+            border-color: #FF8C00;
+            color: #FF8C00;
+        }
+
+        .flavor-option.active {
+            background: #FF8C00;
+            color: white;
+            border-color: #FF8C00;
+        }
+
+        .quantity-control {
+            display: inline-flex;
+            align-items: center;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .qty-btn {
+            width: 48px;
+            height: 48px;
+            background: #fafafa;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .qty-btn:hover {
+            background: #FF8C00;
+            color: white;
+        }
+
+        .qty-input {
+            width: 70px;
+            text-align: center;
+            border: none;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 16px;
+            margin-top: auto;
+            padding-top: 20px;
+        }
+
+        .detail-btn {
+            flex: 1;
+            padding: 16px 32px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .detail-btn-primary {
+            background: #FF8C00;
+            color: white;
+        }
+
+        .detail-btn-primary:hover {
+            background: #e67d00;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 140, 0, 0.3);
+        }
+
+        .detail-btn-outline {
+            background: white;
+            color: #FF8C00;
+            border: 2px solid #FF8C00;
+        }
+
+        .detail-btn-outline:hover {
+            background: #fff5e6;
+        }
+
+        .detail-btn-outline.favorited {
+            background: #ffebe6;
+            color: #e74c3c;
+            border-color: #e74c3c;
+        }
+
+        /* 推荐菜品区域 */
+        .recommend-section {
+            background: #fafafa;
+            padding: 60px 0;
+        }
+
+        .recommend-title {
+            text-align: center;
+            font-size: 32px;
+            color: #333;
+            margin-bottom: 40px;
+        }
+
+        .recommend-title span {
+            color: #FF8C00;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .detail-wrapper {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .detail-wrapper {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .detail-title {
+                font-size: 28px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-banner h1 {
+                font-size: 28px;
+            }
+
+            .detail-title {
+                font-size: 24px;
+            }
+
+            .detail-price .current {
+                font-size: 28px;
+            }
+
+            .detail-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <header class="header">
+        <div class="nav-container">
+            <a href="../../index.html" class="logo">
+                <i class="fa fa-utensils"></i>
+                <span>美味餐厅</span>
+            </a>
+            
+            <nav class="nav-menu">
+                <a href="../../index.html" class="nav-item">首页</a>
+                <a href="dish-list.html" class="nav-item active">菜品大全</a>
+                <a href="../cart/shopping-cart.html" class="nav-item">购物车</a>
+                <a href="../user/member-index.html" class="nav-item">会员中心</a>
+            </nav>
+            
+            <div class="nav-right">
+                <a href="../cart/shopping-cart.html" class="cart-btn">
+                    <i class="fa fa-shopping-cart"></i>
+                    <span class="cart-badge" id="cart-badge"></span>
+                </a>
+                <div class="user-btn" id="user-btn">
+                    <i class="fa fa-user"></i>
+                    <span>登录</span>
+                </div>
+                <div class="mobile-menu-btn">
+                    <i class="fa fa-bars"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- 页面横幅 -->
+    <section class="page-banner">
+        <div class="container">
+            <h1>菜品详情</h1>
+            <p>品味美食，享受生活</p>
+        </div>
+    </section>
+    
+    <!-- 菜品详情区域 -->
+    <section>
+        <div class="detail-container">
+            <div class="detail-wrapper" id="detail-wrapper">
+                <!-- 内容动态生成 -->
+            </div>
+        </div>
+    </section>
+    
+    <!-- 推荐菜品区域 -->
+    <section class="recommend-section">
+        <div class="container">
+            <h2 class="recommend-title">推荐<span>菜品</span></h2>
+            <div class="dish-grid" id="recommend-dishes"></div>
+        </div>
+    </section>
+    
+    <!-- 底部Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h3>关于我们</h3>
+                    <p>美味餐厅创立于2010年，始终秉持着"用心烹饪，用爱服务"的理念，为顾客提供最优质的美食和最贴心的服务。</p>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>快速链接</h3>
+                    <a href="../../index.html">首页</a>
+                    <a href="dish-list.html">菜品大全</a>
+                    <a href="../environment/environment.html">餐厅环境</a>
+                    <a href="../about/about.html">关于我们</a>
+                </div>
+                
+                <div class="footer-col footer-contact">
+                    <h3>联系方式</h3>
+                    <p><i class="fa fa-phone"></i> 400-888-8888</p>
+                    <p><i class="fa fa-envelope"></i> service@delicious.com</p>
+                    <p><i class="fa fa-clock-o"></i> 营业时间：10:00 - 22:00</p>
+                </div>
+                
+                <div class="footer-col footer-contact">
+                    <h3>餐厅地址</h3>
+                    <p><i class="fa fa-map-marker"></i> 上海市浦东新区</p>
+                    <p></p>
+                    <p></p>
+                    <p style="margin-top: 20px;">美食街88号</p>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 美味餐厅 版权所有 | 沪ICP备12345678号</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // ==================== 菜品数据 ====================
+        const dishes = [
+            {
+                id: 'd1',
+                name: '招牌红烧肉',
+                category: 'hot',
+                price: 58,
+                originalPrice: 68,
+                image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400',
+                description: '选用优质五花肉，经传统工艺秘制而成，肥而不腻，入口即化。',
+                rating: 4.8,
+                sales: 2341,
+                tags: ['招牌', '热销'],
+                flavors: ['不辣', '微辣', '中辣']
+            },
+            {
+                id: 'd2',
+                name: '糖醋排骨',
+                category: 'hot',
+                price: 48,
+                originalPrice: 56,
+                image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400',
+                description: '外酥里嫩，酸甜适口，经典家常菜，老少皆宜。',
+                rating: 4.7,
+                sales: 1890,
+                tags: ['招牌', '酸甜'],
+                flavors: ['酸甜', '不辣']
+            },
+            {
+                id: 'd3',
+                name: '扬州炒饭',
+                category: 'main',
+                price: 32,
+                originalPrice: 38,
+                image: 'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=400',
+                description: '粒粒分明，香气扑鼻，配料丰富，营养均衡。',
+                rating: 4.6,
+                sales: 3210,
+                tags: ['主食', '经典'],
+                flavors: ['不辣', '微辣']
+            },
+            {
+                id: 'd4',
+                name: '蟹黄汤包',
+                category: 'main',
+                price: 68,
+                originalPrice: 78,
+                image: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=400',
+                description: '皮薄馅大，汤汁鲜美，蟹黄浓郁，回味无穷。',
+                rating: 4.9,
+                sales: 1560,
+                tags: ['特色', '推荐'],
+                flavors: ['不辣']
+            },
+            {
+                id: 'd5',
+                name: '麻婆豆腐',
+                category: 'hot',
+                price: 28,
+                originalPrice: 32,
+                image: 'https://images.unsplash.com/photo-1518779578993-ec3579fee39f?w=400',
+                description: '麻辣鲜香，嫩滑可口，川菜经典代表。',
+                rating: 4.5,
+                sales: 2890,
+                tags: ['川菜', '麻辣'],
+                flavors: ['微辣', '中辣', '特辣']
+            },
+            {
+                id: 'd6',
+                name: '宫保鸡丁',
+                category: 'hot',
+                price: 38,
+                originalPrice: 45,
+                image: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400',
+                description: '鸡肉鲜嫩，花生香脆，辣中带甜，风味独特。',
+                rating: 4.7,
+                sales: 2100,
+                tags: ['经典', '下饭菜'],
+                flavors: ['微辣', '中辣']
+            },
+            {
+                id: 'd7',
+                name: '炸鸡翅',
+                category: 'snack',
+                price: 25,
+                originalPrice: 30,
+                image: 'https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=400',
+                description: '外酥里嫩，金黄诱人，香气四溢。',
+                rating: 4.6,
+                sales: 4560,
+                tags: ['小食', '热销'],
+                flavors: ['原味', '香辣', '蒜香']
+            },
+            {
+                id: 'd8',
+                name: '珍珠奶茶',
+                category: 'drink',
+                price: 18,
+                originalPrice: 22,
+                image: 'https://images.unsplash.com/photo-1558857563-b371033873b8?w=400',
+                description: '精选优质红茶，奶香浓郁，Q弹珍珠，回味无穷。',
+                rating: 4.6,
+                sales: 5230,
+                tags: ['饮品', '热销'],
+                flavors: ['正常糖', '半糖', '少糖', '无糖']
+            },
+            {
+                id: 'd9',
+                name: '芒果冰沙',
+                category: 'drink',
+                price: 25,
+                originalPrice: 30,
+                image: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?w=400',
+                description: '新鲜芒果，冰爽细腻，夏日清凉首选。',
+                rating: 4.7,
+                sales: 2890,
+                tags: ['夏日', '清凉'],
+                flavors: ['正常冰', '少冰', '去冰']
+            },
+            {
+                id: 'd10',
+                name: '薯条拼盘',
+                category: 'snack',
+                price: 22,
+                originalPrice: 26,
+                image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400',
+                description: '金黄酥脆，配上番茄酱，美味难挡。',
+                rating: 4.5,
+                sales: 3450,
+                tags: ['小食', '经典'],
+                flavors: ['原味', '番茄味']
+            },
+            {
+                id: 'd11',
+                name: '牛肉面',
+                category: 'main',
+                price: 35,
+                originalPrice: 40,
+                image: 'https://images.unsplash.com/photo-1550304943-4f24f54ddde9?w=400',
+                description: '汤鲜面滑，牛肉软烂，营养丰富。',
+                rating: 4.7,
+                sales: 2670,
+                tags: ['主食', '推荐'],
+                flavors: ['不辣', '微辣', '香辣']
+            },
+            {
+                id: 'd12',
+                name: '柠檬茶',
+                category: 'drink',
+                price: 15,
+                originalPrice: 18,
+                image: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400',
+                description: '新鲜柠檬，清爽解腻，酸甜可口。',
+                rating: 4.6,
+                sales: 4120,
+                tags: ['饮品', '清爽'],
+                flavors: ['正常糖', '半糖', '少糖', '无糖']
+            }
+        ];
+
+        let currentDish = null;
+        let quantity = 1;
+        let selectedFlavor = '';
+        let isFavorited = false;
+        let cart = [];
+        let currentUser = null;
+
+        function getQueryParam(name) {
+            const params = new URLSearchParams(window.location.search);
+            return params.get(name);
+        }
+
+        function initPage() {
+            loadUserData();
+            loadCartData();
+            
+            const dishId = getQueryParam('id');
+            currentDish = dishes.find(d => d.id === dishId);
+
+            if (!currentDish) {
+                showToast('菜品不存在', 'error');
+                setTimeout(() => window.location.href = 'dish-list.html', 1500);
+                return;
+            }
+
+            if (currentDish.flavors && currentDish.flavors.length > 0) {
+                selectedFlavor = currentDish.flavors[0];
+            }
+
+            renderDishDetail();
+            renderRecommendDishes();
+            updateCartBadge();
+        }
+
+        // ==================== 用户和购物车数据 ====================
+        function loadUserData() {
+            const userData = localStorage.getItem('currentUser');
+            currentUser = userData ? JSON.parse(userData) : null;
+            updateUserButton();
+        }
+
+        function updateUserButton() {
+            const userBtn = document.getElementById('user-btn');
+            if (!userBtn) return;
+            
+            if (currentUser) {
+                userBtn.innerHTML = `<i class="fa fa-user"></i> ${currentUser.username}`;
+                userBtn.onclick = () => window.location.href = '../user/member-index.html';
+            } else {
+                userBtn.innerHTML = `<i class="fa fa-user"></i> 登录`;
+                userBtn.onclick = () => window.location.href = '../user/login.html';
+            }
+        }
+
+        function loadCartData() {
+            const cartData = localStorage.getItem('cart');
+            cart = cartData ? JSON.parse(cartData) : [];
+        }
+
+        function saveCartData() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+
+        function updateCartBadge() {
+            const badge = document.getElementById('cart-badge');
+            if (!badge) return;
+            
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            badge.textContent = totalItems;
+            badge.style.display = totalItems > 0 ? 'flex' : 'none';
+        }
+
+        function renderDishDetail() {
+            const container = document.getElementById('detail-wrapper');
+            container.innerHTML = `
+                <div class="detail-image">
+                    <img src="${currentDish.image}" alt="${currentDish.name}">
+                </div>
+                <div class="detail-info">
+                    <div class="detail-tags">
+                        ${currentDish.tags.map(tag => `<span class="detail-tag">${tag}</span>`).join('')}
+                    </div>
+                    <h1 class="detail-title">${currentDish.name}</h1>
+                    <div class="detail-meta">
+                        <div class="detail-rating">
+                            <i class="fa fa-star"></i>
+                            <span>${currentDish.rating}</span>
+                        </div>
+                        <span class="detail-sales">月销 ${currentDish.sales}+ 份</span>
+                    </div>
+                    <p class="detail-desc">${currentDish.description}</p>
+                    <div class="detail-price">
+                        <span class="current">¥${currentDish.price}</span>
+                        ${currentDish.originalPrice ? `<span class="original">¥${currentDish.originalPrice}</span>` : ''}
+                    </div>
+                    
+                    ${currentDish.flavors && currentDish.flavors.length > 0 ? `
+                    <div class="detail-section">
+                        <div class="detail-section-title">
+                            <i class="fa fa-pepper-hot"></i>
+                            口味选择
+                        </div>
+                        <div class="flavor-options">
+                            ${currentDish.flavors.map((flavor, index) => `
+                                <div class="flavor-option ${index === 0 ? 'active' : ''}" 
+                                     onclick="selectFlavor('${flavor}', this)">
+                                    ${flavor}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    ` : ''}
+                    
+                    <div class="detail-section">
+                        <div class="detail-section-title">
+                            <i class="fa fa-shopping-bag"></i>
+                            数量
+                        </div>
+                        <div class="quantity-control">
+                            <button class="qty-btn" onclick="changeQty(-1)">
+                                <i class="fa fa-minus"></i>
+                            </button>
+                            <input type="text" class="qty-input" value="${quantity}" readonly id="qty-input">
+                            <button class="qty-btn" onclick="changeQty(1)">
+                                <i class="fa fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-actions">
+                        <button class="detail-btn detail-btn-primary" onclick="addToCart()">
+                            <i class="fa fa-shopping-cart"></i>
+                            加入购物车
+                        </button>
+                        <button class="detail-btn detail-btn-outline ${isFavorited ? 'favorited' : ''}" 
+                                onclick="toggleFavorite()" 
+                                id="favorite-btn">
+                            <i class="fa ${isFavorited ? 'fa-heart' : 'fa-heart-o'}"></i>
+                            ${isFavorited ? '已收藏' : '收藏'}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectFlavor(flavor, element) {
+            selectedFlavor = flavor;
+            document.querySelectorAll('.flavor-option').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        function changeQty(delta) {
+            quantity = Math.max(1, quantity + delta);
+            document.getElementById('qty-input').value = quantity;
+        }
+
+        function toggleFavorite() {
+            if (!currentUser) {
+                showToast('请先登录', 'error');
+                setTimeout(() => {
+                    window.location.href = '../user/login.html';
+                }, 1500);
+                return;
+            }
+
+            isFavorited = !isFavorited;
+            
+            // 简单的收藏状态管理
+            let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+            if (isFavorited) {
+                if (!favorites.includes(currentDish.id)) {
+                    favorites.push(currentDish.id);
+                }
+                showToast('已添加到收藏', 'success');
+            } else {
+                favorites = favorites.filter(id => id !== currentDish.id);
+                showToast('已取消收藏', 'info');
+            }
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+
+            const btn = document.getElementById('favorite-btn');
+            if (isFavorited) {
+                btn.classList.add('favorited');
+                btn.innerHTML = '<i class="fa fa-heart"></i> 已收藏';
+            } else {
+                btn.classList.remove('favorited');
+                btn.innerHTML = '<i class="fa fa-heart-o"></i> 收藏';
+            }
+        }
+
+        function addToCart() {
+            if (!currentUser) {
+                showToast('请先登录', 'error');
+                setTimeout(() => {
+                    window.location.href = '../user/login.html';
+                }, 1500);
+                return;
+            }
+
+            const existingItem = cart.find(item => item.id === currentDish.id);
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                cart.push({
+                    id: currentDish.id,
+                    name: currentDish.name,
+                    price: currentDish.price,
+                    image: currentDish.image,
+                    quantity: quantity,
+                    flavor: selectedFlavor
+                });
+            }
+
+            saveCartData();
+            updateCartBadge();
+            showToast(`${currentDish.name} 已加入购物车`, 'success');
+        }
+
+        function renderRecommendDishes() {
+            const container = document.getElementById('recommend-dishes');
+            const recommendList = dishes
+                .filter(d => d.id !== currentDish.id)
+                .sort((a, b) => b.sales - a.sales)
+                .slice(0, 4);
+
+            container.innerHTML = recommendList.map(dish => `
+                <div class="menu-card" onclick="window.location.href='dish-detail.html?id=${dish.id}'">
+                    <img src="${dish.image}" alt="${dish.name}" class="menu-card-img">
+                    <div class="menu-card-body">
+                        <h3 class="menu-card-title">${dish.name}</h3>
+                        <p style="color: #999; font-size: 14px; margin-bottom: 15px;">${dish.description.substring(0, 40)}...</p>
+                        <div class="menu-card-footer">
+                            <div class="menu-price">
+                                ¥${dish.price}
+                                ${dish.originalPrice ? `<small>¥${dish.originalPrice}</small>` : ''}
+                            </div>
+                            <div class="detail-rating" style="color: #f39c12;">
+                                <i class="fa fa-star"></i>
+                                ${dish.rating}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== Toast 提示 ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container') || createToastContainer();
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icon = type === 'success' ? 'check-circle' : 'times-circle';
+            toast.innerHTML = `
+                <i class="fa fa-${icon}"></i>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function createToastContainer() {
+            const toastDiv = document.createElement('div');
+            toastDiv.id = 'toast-container';
+            toastDiv.className = 'toast-container';
+            document.body.appendChild(toastDiv);
+            return toastDiv;
+        }
+
+        // 添加滑出动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideOut {
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html>

@@ -1,0 +1,433 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 美味餐厅</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/style.css">
+    <style>
+        .login-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #FFF5E6 0%, #FFE6CC 100%);
+            padding: 60px 20px;
+        }
+        
+        .login-card {
+            max-width: 450px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .login-header {
+            background: linear-gradient(135deg, #FF8C00 0%, #FFA500 100%);
+            padding: 40px 30px;
+            text-align: center;
+            color: white;
+        }
+        
+        .login-header h1 {
+            margin: 0 0 10px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .login-header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .login-form {
+            padding: 40px 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #E8E8E8;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #FF8C00;
+            box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.1);
+        }
+        
+        .form-input.error {
+            border-color: #E74C3C;
+        }
+        
+        .error-text {
+            color: #E74C3C;
+            font-size: 12px;
+            margin-top: 6px;
+            display: none;
+        }
+        
+        .error-text.show {
+            display: block;
+        }
+        
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .remember-me input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #FF8C00;
+        }
+        
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #FF8C00 0%, #FFA500 100%);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 140, 0, 0.4);
+        }
+        
+        .btn-login:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .register-link {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px solid #eee;
+        }
+        
+        .register-link p {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .register-link a {
+            color: #FF8C00;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 15px;
+        }
+        
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+        
+        .test-account {
+            background: #FFF5E6;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 25px;
+            border-left: 4px solid #FF8C00;
+        }
+        
+        .test-account h4 {
+            color: #FF8C00;
+            margin: 0 0 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .test-account p {
+            color: #666;
+            margin: 4px 0;
+            font-size: 13px;
+        }
+        
+        .password-wrapper {
+            position: relative;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .toggle-password:hover {
+            color: #FF8C00;
+        }
+    </style>
+</head>
+<body>
+    <script src="../../js/data.js"></script>
+    <script src="../../js/utils.js"></script>
+    
+    <!-- 简化的导航栏 -->
+    <header class="header">
+        <div class="nav-container">
+            <a href="../../index.html" class="logo">
+                <i class="fa fa-utensils"></i>
+                <span>美味餐厅</span>
+            </a>
+        </div>
+    </header>
+    
+    <main class="login-page">
+        <div class="login-card">
+            <div class="login-header">
+                <h1><i class="fa fa-utensils" style="margin-right: 10px;"></i>美味餐厅</h1>
+                <p>欢迎回来！请登录您的账号</p>
+            </div>
+            
+            <div class="login-form">
+                <form id="login-form" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label">手机号/用户名</label>
+                        <input type="text" class="form-input" id="loginName" placeholder="请输入手机号或用户名" autocomplete="username">
+                        <div class="error-text" id="loginNameError"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">密码</label>
+                        <div class="password-wrapper">
+                            <input type="password" class="form-input" id="password" placeholder="请输入密码" autocomplete="current-password">
+                            <span class="toggle-password" onclick="togglePassword()">
+                                <i class="fa fa-eye-slash" id="passwordIcon"></i>
+                            </span>
+                        </div>
+                        <div class="error-text" id="passwordError"></div>
+                    </div>
+                    
+                    <div class="form-options">
+                        <label class="remember-me">
+                            <input type="checkbox" id="rememberMe">
+                            <span>记住我</span>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn-login" id="loginBtn">
+                        <i class="fa fa-sign-in" style="margin-right: 8px;"></i>登录
+                    </button>
+                </form>
+                
+                <div class="register-link">
+                    <p>还没有账号？</p>
+                    <a href="register.html" id="registerLink">立即注册 →</a>
+                </div>
+                
+                <div class="test-account">
+                    <h4><i class="fa fa-info-circle"></i> 测试账号</h4>
+                    <p><strong>用户名/手机号：</strong>user123 或 13800138000</p>
+                    <p><strong>密码：</strong>123456</p>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer class="footer" style="margin-top: 40px;">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2024 美味餐厅 版权所有 | 沪ICP备12345678号</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const passwordIcon = document.getElementById('passwordIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                passwordIcon.className = 'fa fa-eye';
+            } else {
+                passwordInput.type = 'password';
+                passwordIcon.className = 'fa fa-eye-slash';
+            }
+        }
+        
+        function clearError(e) {
+            const input = e.target;
+            input.classList.remove('error');
+            const errorId = input.id + 'Error';
+            const errorElement = document.getElementById(errorId);
+            if (errorElement) {
+                errorElement.classList.remove('show');
+            }
+        }
+        
+        function validateLoginName() {
+            const input = document.getElementById('loginName');
+            const errorElement = document.getElementById('loginNameError');
+            const value = input.value.trim();
+            
+            if (!value) {
+                input.classList.add('error');
+                errorElement.textContent = '请输入手机号或用户名';
+                errorElement.classList.add('show');
+                return false;
+            }
+            
+            input.classList.remove('error');
+            errorElement.classList.remove('show');
+            return true;
+        }
+        
+        function validatePassword() {
+            const input = document.getElementById('password');
+            const errorElement = document.getElementById('passwordError');
+            const value = input.value;
+            
+            if (!value) {
+                input.classList.add('error');
+                errorElement.textContent = '请输入密码';
+                errorElement.classList.add('show');
+                return false;
+            }
+            
+            if (value.length < 6) {
+                input.classList.add('error');
+                errorElement.textContent = '密码长度至少6位';
+                errorElement.classList.add('show');
+                return false;
+            }
+            
+            input.classList.remove('error');
+            errorElement.classList.remove('show');
+            return true;
+        }
+        
+        function getRedirectUrl() {
+            const params = new URLSearchParams(window.location.search);
+            const redirect = params.get('redirect');
+            
+            if (redirect) {
+                if (redirect === 'index.html') {
+                    return '../../index.html';
+                } else if (redirect.startsWith('pages/')) {
+                    return '../../' + redirect;
+                } else if (redirect.startsWith('/')) {
+                    return redirect;
+                } else {
+                    return decodeURIComponent(redirect);
+                }
+            }
+            return '../../index.html';
+        }
+        
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const isLoginNameValid = validateLoginName();
+            const isPasswordValid = validatePassword();
+            
+            if (!isLoginNameValid || !isPasswordValid) {
+                return;
+            }
+            
+            const loginName = document.getElementById('loginName').value.trim();
+            const password = document.getElementById('password').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+            const loginBtn = document.getElementById('loginBtn');
+            
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> 登录中...';
+            
+            setTimeout(() => {
+                initTestUsers();
+                const result = login(loginName, password);
+                
+                if (result.success) {
+                    if (typeof showToast === 'function') {
+                        showToast('登录成功！', 'success');
+                    }
+                    
+                    if (rememberMe) {
+                        localStorage.setItem('savedLoginName', loginName);
+                        localStorage.setItem('savedPassword', password);
+                        localStorage.setItem('rememberMe', 'true');
+                    } else {
+                        localStorage.removeItem('savedLoginName');
+                        localStorage.removeItem('savedPassword');
+                        localStorage.removeItem('rememberMe');
+                    }
+                    
+                    const redirectUrl = getRedirectUrl();
+                    
+                    setTimeout(() => {
+                        window.location.href = redirectUrl;
+                    }, 800);
+                } else {
+                    if (typeof showToast === 'function') {
+                        showToast(result.message || '账号或密码错误', 'error');
+                    }
+                    loginBtn.disabled = false;
+                    loginBtn.innerHTML = '<i class="fa fa-sign-in"></i> 登录';
+                }
+            }, 600);
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initTestUsers();
+            
+            const savedLoginName = localStorage.getItem('savedLoginName');
+            const savedPassword = localStorage.getItem('savedPassword');
+            const savedRemember = localStorage.getItem('rememberMe');
+            
+            if (savedRemember === 'true' && savedLoginName && savedPassword) {
+                document.getElementById('loginName').value = savedLoginName;
+                document.getElementById('password').value = savedPassword;
+                document.getElementById('rememberMe').checked = true;
+            }
+            
+            document.getElementById('loginName').addEventListener('blur', validateLoginName);
+            document.getElementById('password').addEventListener('blur', validatePassword);
+            document.getElementById('loginName').addEventListener('input', clearError);
+            document.getElementById('password').addEventListener('input', clearError);
+        });
+    </script>
+</body>
+</html>

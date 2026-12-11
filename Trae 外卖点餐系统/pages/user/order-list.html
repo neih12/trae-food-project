@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的订单 - 美味餐厅</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .order-page {
+            min-height: 100vh;
+            background: #f5f5f5;
+            padding: 30px 20px;
+        }
+        
+        .page-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .page-header {
+            margin-bottom: 30px;
+        }
+        
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .status-tabs {
+            display: flex;
+            gap: 10px;
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+        
+        .status-tab {
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        
+        .status-tab.active {
+            background: #ff6b35;
+            color: white;
+        }
+        
+        .status-tab:hover {
+            color: #ff6b35;
+        }
+        
+        .status-tab.active:hover {
+            color: white;
+        }
+        
+        .order-card {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: #fafafa;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .order-no {
+            color: #999;
+            font-size: 14px;
+        }
+        
+        .order-status {
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 13px;
+        }
+        
+        .status-pending {
+            background: #FFF3E0;
+            color: #FF9800;
+        }
+        
+        .status-delivery {
+            background: #E3F2FD;
+            color: #2196F3;
+        }
+        
+        .status-shipping {
+            background: #E8F5E9;
+            color: #4CAF50;
+        }
+        
+        .status-review {
+            background: #FCE4EC;
+            color: #E91E63;
+        }
+        
+        .status-completed {
+            background: #F3E5F5;
+            color: #9C27B0;
+        }
+        
+        .order-items {
+            padding: 20px;
+        }
+        
+        .order-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .order-item:last-child {
+            border-bottom: none;
+        }
+        
+        .item-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        
+        .item-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .item-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 15px;
+        }
+        
+        .item-spec {
+            color: #999;
+            font-size: 13px;
+        }
+        
+        .item-price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .item-price {
+            color: #ff6b35;
+            font-weight: 600;
+        }
+        
+        .item-qty {
+            color: #999;
+            font-size: 14px;
+        }
+        
+        .order-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            background: #fafafa;
+        }
+        
+        .order-total {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ff6b35;
+        }
+        
+        .order-total span {
+            font-weight: 400;
+            color: #666;
+            margin-right: 5px;
+        }
+        
+        .order-time {
+            color: #999;
+            font-size: 13px;
+        }
+        
+        .order-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        
+        .btn-primary {
+            background: #ff6b35;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #e55a2b;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: #ff6b35;
+            border: 1px solid #ff6b35;
+        }
+        
+        .btn-outline:hover {
+            background: #ff6b35;
+            color: white;
+        }
+        
+        .btn-gray {
+            background: #f0f0f0;
+            color: #666;
+        }
+        
+        .btn-gray:hover {
+            background: #e0e0e0;
+        }
+        
+        .empty-state {
+            background: white;
+            border-radius: 12px;
+            padding: 80px 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .empty-icon {
+            font-size: 80px;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .empty-text {
+            color: #999;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            background: #ff6b35;
+            color: white;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-back:hover {
+            background: #e55a2b;
+        }
+        
+        @media (max-width: 768px) {
+            .order-header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+            
+            .order-footer {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            
+            .order-actions {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+            
+            .action-btn {
+                flex: 1;
+                min-width: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script src="common.js"></script>
+    
+    <script>
+        if (!requireLogin()) {
+            document.write('<p style="text-align:center;padding:50px;">请先登录...</p>');
+        } else {
+            renderHeader('user');
+        }
+    </script>
+    
+    <main class="order-page">
+        <div class="page-container">
+            <div class="page-header">
+                <h1 class="page-title"><i class="fa fa-list-alt" style="color: #ff6b35; margin-right: 10px;"></i>我的订单</h1>
+            </div>
+            
+            <div class="status-tabs">
+                <div class="status-tab active" data-status="all" onclick="filterOrders('all')">全部</div>
+                <div class="status-tab" data-status="pending" onclick="filterOrders('pending')">待付款</div>
+                <div class="status-tab" data-status="delivery" onclick="filterOrders('delivery')">待配送</div>
+                <div class="status-tab" data-status="review" onclick="filterOrders('review')">待评价</div>
+                <div class="status-tab" data-status="completed" onclick="filterOrders('completed')">已完成</div>
+            </div>
+            
+            <div id="orders-container"></div>
+        </div>
+    </main>
+    
+    <script>renderFooter()</script>
+    
+    <script>
+        const mockOrders = [
+            {
+                id: 'order_1',
+                orderNo: 'ORD202401151234001',
+                items: [
+                    { image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=150', name: '招牌红烧肉', spec: '微辣', price: 58, quantity: 1 },
+                    { image: 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=150', name: '糖醋里脊', spec: '酸甜', price: 48, quantity: 1 },
+                    { image: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=150', name: '宫保鸡丁', spec: '中辣', price: 32, quantity: 1 }
+                ],
+                total: 138,
+                status: 'completed',
+                createTime: '2024-01-15 12:34:00'
+            },
+            {
+                id: 'order_2',
+                orderNo: 'ORD202401101845002',
+                items: [
+                    { image: 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=150', name: '番茄炒蛋', spec: '咸香', price: 28, quantity: 2 },
+                    { image: 'https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=150', name: '紫菜蛋花汤', spec: '清淡', price: 20, quantity: 1 }
+                ],
+                total: 76,
+                status: 'review',
+                createTime: '2024-01-10 18:45:00'
+            },
+            {
+                id: 'order_3',
+                orderNo: 'ORD202401081120003',
+                items: [
+                    { image: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=150', name: '麻婆豆腐', spec: '麻辣', price: 28, quantity: 1 },
+                    { image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=150', name: '米饭', spec: '白饭', price: 8, quantity: 2 }
+                ],
+                total: 44,
+                status: 'delivery',
+                createTime: '2024-01-08 11:20:00'
+            },
+            {
+                id: 'order_4',
+                orderNo: 'ORD202401051630004',
+                items: [
+                    { image: 'https://images.unsplash.com/photo-1547592166-23ac55094077?w=150', name: '清蒸鲈鱼', spec: '原味', price: 68, quantity: 1 },
+                    { image: 'https://images.unsplash.com/photo-1514986888952-8cd360d3efbc?w=150', name: '蒜蓉西兰花', spec: '清淡', price: 22, quantity: 1 }
+                ],
+                total: 90,
+                status: 'pending',
+                createTime: '2024-01-05 16:30:00'
+            },
+            {
+                id: 'order_5',
+                orderNo: 'ORD202401031945005',
+                items: [
+                    { image: 'https://images.unsplash.com/photo-1565043825390-8125df55b94a?w=150', name: '水煮牛肉', spec: '特辣', price: 56, quantity: 1 }
+                ],
+                total: 56,
+                status: 'completed',
+                createTime: '2024-01-03 19:45:00'
+            }
+        ];
+        
+        const statusConfig = {
+            pending: { label: '待付款', class: 'status-pending' },
+            delivery: { label: '待配送', class: 'status-delivery' },
+            shipping: { label: '配送中', class: 'status-shipping' },
+            review: { label: '待评价', class: 'status-review' },
+            completed: { label: '已完成', class: 'status-completed' }
+        };
+        
+        function getStatusActions(status) {
+            switch(status) {
+                case 'pending':
+                    return `
+                        <button class="action-btn btn-primary" onclick="handlePayment('${status}')">去支付</button>
+                        <button class="action-btn btn-outline" onclick="cancelOrder()">取消订单</button>
+                    `;
+                case 'delivery':
+                    return `
+                        <button class="action-btn btn-primary" onclick="confirmDelivery()">确认收货</button>
+                    `;
+                case 'review':
+                    return `
+                        <button class="action-btn btn-primary" onclick="goReview()">去评价</button>
+                        <button class="action-btn btn-outline" onclick="reorder()">再来一单</button>
+                    `;
+                case 'completed':
+                    return `
+                        <button class="action-btn btn-outline" onclick="reorder()">再来一单</button>
+                    `;
+                default:
+                    return '';
+            }
+        }
+        
+        function renderOrders(orders) {
+            const container = document.getElementById('orders-container');
+            
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fa fa-shopping-bag"></i></div>
+                        <div class="empty-text">暂无${currentStatus === 'all' ? '' : statusConfig[currentStatus]?.label}订单</div>
+                        <a href="../menu/dish-list.html" class="btn-back">
+                            <i class="fa fa-arrow-left"></i> 去点餐
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = orders.map(order => {
+                const statusInfo = statusConfig[order.status];
+                return `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <span class="order-no">订单号：${order.orderNo}</span>
+                            <span class="order-status ${statusInfo.class}">${statusInfo.label}</span>
+                        </div>
+                        <div class="order-items">
+                            ${order.items.map(item => `
+                                <div class="order-item">
+                                    <img src="${item.image}" alt="${item.name}" class="item-img">
+                                    <div class="item-info">
+                                        <div class="item-name">${item.name}</div>
+                                        <div class="item-spec">${item.spec}</div>
+                                        <div class="item-price-row">
+                                            <span class="item-price">¥${item.price.toFixed(2)}</span>
+                                            <span class="item-qty">x${item.quantity}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="order-footer">
+                            <div>
+                                <div class="order-time">下单时间：${order.createTime}</div>
+                                <div class="order-total"><span>合计：</span>¥${order.total.toFixed(2)}</div>
+                            </div>
+                            <div class="order-actions">
+                                ${getStatusActions(order.status)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        let currentStatus = 'all';
+        
+        function filterOrders(status) {
+            currentStatus = status;
+            
+            document.querySelectorAll('.status-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`[data-status="${status}"]`).classList.add('active');
+            
+            let filteredOrders = mockOrders;
+            if (status !== 'all') {
+                filteredOrders = mockOrders.filter(order => order.status === status);
+            }
+            
+            renderOrders(filteredOrders);
+        }
+        
+        function handlePayment(status) {
+            showToast('支付功能开发中...', 'info');
+        }
+        
+        function cancelOrder() {
+            if (confirm('确定要取消订单吗？')) {
+                showToast('订单已取消', 'success');
+                filterOrders(currentStatus);
+            }
+        }
+        
+        function confirmDelivery() {
+            if (confirm('确定已收到商品吗？')) {
+                showToast('已确认收货', 'success');
+            }
+        }
+        
+        function goReview() {
+            showToast('评价功能开发中...', 'info');
+        }
+        
+        function reorder() {
+            showToast('已添加到购物车', 'success');
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            renderOrders(mockOrders);
+        });
+    </script>
+</body>
+</html>

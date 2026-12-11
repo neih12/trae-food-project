@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>菜品大全 - 美味餐厅</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="../../style.css">
+    <style>
+        /* 菜品列表页面样式 */
+        .page-banner {
+            background: linear-gradient(135deg, #FF8C00, #FFB74D);
+            color: white;
+            padding: 60px 0;
+            text-align: center;
+        }
+
+        .page-banner h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .page-banner p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .menu-container {
+            padding: 40px 0;
+            background: #fafafa;
+        }
+
+        .menu-wrapper {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 左侧分类筛选 */
+        .category-sidebar {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            padding: 20px;
+            height: fit-content;
+            position: sticky;
+            top: 90px;
+        }
+
+        .category-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #FF8C00;
+        }
+
+        .category-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .category-item {
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #666;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .category-item:hover {
+            background: #fff5e6;
+            color: #FF8C00;
+        }
+
+        .category-item.active {
+            background: #FF8C00;
+            color: white;
+        }
+
+        /* 右侧菜品 */
+        .menu-content {
+            width: 100%;
+        }
+
+        .menu-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .menu-header h2 {
+            font-size: 22px;
+            color: #333;
+        }
+
+        .menu-header h2 span {
+            color: #FF8C00;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input {
+            padding: 10px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            width: 250px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #FF8C00;
+        }
+
+        .search-btn {
+            padding: 10px 24px;
+            background: #FF8C00;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .search-btn:hover {
+            background: #e67d00;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .menu-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .menu-card-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .menu-card-body {
+            padding: 20px;
+        }
+
+        .menu-card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .menu-card-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .menu-sales {
+            font-size: 14px;
+            color: #999;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .menu-sales i {
+            color: #FF8C00;
+        }
+
+        .menu-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .menu-price {
+            font-size: 24px;
+            font-weight: bold;
+            color: #FF8C00;
+        }
+
+        .menu-price small {
+            font-size: 14px;
+            color: #999;
+            text-decoration: line-through;
+            margin-left: 8px;
+            font-weight: normal;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            grid-column: 1 / -1;
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #999;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .menu-wrapper {
+                grid-template-columns: 200px 1fr;
+            }
+            
+            .menu-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .menu-wrapper {
+                grid-template-columns: 1fr;
+            }
+            
+            .category-sidebar {
+                position: static;
+            }
+            
+            .category-list {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            
+            .category-item {
+                flex: 1;
+                min-width: 100px;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-banner h1 {
+                font-size: 28px;
+            }
+            
+            .menu-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: stretch;
+            }
+            
+            .search-input {
+                width: 100%;
+            }
+            
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <header class="header">
+        <div class="nav-container">
+            <a href="../../index.html" class="logo">
+                <i class="fa fa-utensils"></i>
+                <span>美味餐厅</span>
+            </a>
+            
+            <nav class="nav-menu">
+                <a href="../../index.html" class="nav-item">首页</a>
+                <a href="dish-list.html" class="nav-item active">菜品大全</a>
+                <a href="../cart/shopping-cart.html" class="nav-item">购物车</a>
+                <a href="../user/member-index.html" class="nav-item">会员中心</a>
+            </nav>
+            
+            <div class="nav-right">
+                <a href="../cart/shopping-cart.html" class="cart-btn">
+                    <i class="fa fa-shopping-cart"></i>
+                    <span class="cart-badge" id="cart-badge"></span>
+                </a>
+                <div class="user-btn" id="user-btn">
+                    <i class="fa fa-user"></i>
+                    <span>登录</span>
+                </div>
+                <div class="mobile-menu-btn">
+                    <i class="fa fa-bars"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- 页面横幅 -->
+    <section class="page-banner">
+        <div class="container">
+            <h1>菜品大全</h1>
+            <p>精选美食，应有尽有</p>
+        </div>
+    </section>
+    
+    <!-- 菜品列表区域 -->
+    <section class="menu-container">
+        <div class="menu-wrapper">
+            <!-- 左侧分类 -->
+            <aside class="category-sidebar">
+                <h3 class="category-title">
+                    <i class="fa fa-list" style="color: #FF8C00;"></i>
+                    菜品分类
+                </h3>
+                <div class="category-list" id="category-list">
+                    <div class="category-item active" data-category="all" onclick="filterByCategory('all')">
+                        <i class="fa fa-th-large"></i>
+                        <span>全部菜品</span>
+                    </div>
+                    <div class="category-item" data-category="hot" onclick="filterByCategory('hot')">
+                        <i class="fa fa-fire"></i>
+                        <span>热销爆款</span>
+                    </div>
+                    <div class="category-item" data-category="main" onclick="filterByCategory('main')">
+                        <i class="fa fa-utensils"></i>
+                        <span>主食类</span>
+                    </div>
+                    <div class="category-item" data-category="snack" onclick="filterByCategory('snack')">
+                        <i class="fa fa-cookie"></i>
+                        <span>小食类</span>
+                    </div>
+                    <div class="category-item" data-category="drink" onclick="filterByCategory('drink')">
+                        <i class="fa fa-glass-martini-alt"></i>
+                        <span>饮品类</span>
+                    </div>
+                </div>
+            </aside>
+            
+            <!-- 右侧菜品 -->
+            <main class="menu-content">
+                <div class="menu-header">
+                    <h2>全部<span>菜品</span></h2>
+                    <div class="search-box">
+                        <input type="text" class="search-input" id="search-input" placeholder="搜索菜品..." onkeypress="handleSearchKeypress(event)">
+                        <button class="search-btn" onclick="searchDishes()">
+                            <i class="fa fa-search"></i>
+                            搜索
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="menu-grid" id="menu-grid">
+                    <!-- 菜品卡片动态生成 -->
+                </div>
+            </main>
+        </div>
+    </section>
+    
+    <!-- 底部Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h3>关于我们</h3>
+                    <p>美味餐厅创立于2010年，始终秉持着"用心烹饪，用爱服务"的理念，为顾客提供最优质的美食和最贴心的服务。</p>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>快速链接</h3>
+                    <a href="../../index.html">首页</a>
+                    <a href="dish-list.html">菜品大全</a>
+                    <a href="../environment/environment.html">餐厅环境</a>
+                    <a href="../about/about.html">关于我们</a>
+                </div>
+                
+                <div class="footer-col footer-contact">
+                    <h3>联系方式</h3>
+                    <p><i class="fa fa-phone"></i> 400-888-8888</p>
+                    <p><i class="fa fa-envelope"></i> service@delicious.com</p>
+                    <p><i class="fa fa-clock-o"></i> 营业时间：10:00 - 22:00</p>
+                </div>
+                
+                <div class="footer-col footer-contact">
+                    <h3>餐厅地址</h3>
+                    <p><i class="fa fa-map-marker"></i> 上海市浦东新区</p>
+                    <p></p>
+                    <p></p>
+                    <p style="margin-top: 20px;">美食街88号</p>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 美味餐厅 版权所有 | 沪ICP备12345678号</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // ==================== 菜品数据 ====================
+        const dishes = [
+            {
+                id: 'd1',
+                name: '招牌红烧肉',
+                category: 'hot',
+                sales: 2345,
+                price: 58,
+                originalPrice: 68,
+                image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400',
+                desc: '选用优质五花肉，肥而不腻，入口即化'
+            },
+            {
+                id: 'd2',
+                name: '糖醋排骨',
+                category: 'hot',
+                sales: 1890,
+                price: 48,
+                originalPrice: 56,
+                image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400',
+                desc: '外酥里嫩，酸甜适口，经典家常菜'
+            },
+            {
+                id: 'd3',
+                name: '扬州炒饭',
+                category: 'main',
+                sales: 3210,
+                price: 32,
+                originalPrice: 38,
+                image: 'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=400',
+                desc: '粒粒分明，香气扑鼻，配料丰富'
+            },
+            {
+                id: 'd4',
+                name: '蟹黄汤包',
+                category: 'main',
+                sales: 1560,
+                price: 68,
+                originalPrice: 78,
+                image: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=400',
+                desc: '皮薄馅大，汤汁鲜美，蟹黄浓郁'
+            },
+            {
+                id: 'd5',
+                name: '麻婆豆腐',
+                category: 'hot',
+                sales: 2890,
+                price: 28,
+                originalPrice: 32,
+                image: 'https://images.unsplash.com/photo-1518779578993-ec3579fee39f?w=400',
+                desc: '麻辣鲜香，嫩滑可口，川菜经典代表'
+            },
+            {
+                id: 'd6',
+                name: '宫保鸡丁',
+                category: 'hot',
+                sales: 2100,
+                price: 38,
+                originalPrice: 45,
+                image: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400',
+                desc: '鸡肉鲜嫩，花生香脆，辣中带甜'
+            },
+            {
+                id: 'd7',
+                name: '炸鸡翅',
+                category: 'snack',
+                sales: 4560,
+                price: 25,
+                originalPrice: 30,
+                image: 'https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=400',
+                desc: '外酥里嫩，金黄诱人，香气四溢'
+            },
+            {
+                id: 'd8',
+                name: '珍珠奶茶',
+                category: 'drink',
+                sales: 5230,
+                price: 18,
+                originalPrice: 22,
+                image: 'https://images.unsplash.com/photo-1558857563-b371033873b8?w=400',
+                desc: '精选优质红茶，奶香浓郁，Q弹珍珠'
+            },
+            {
+                id: 'd9',
+                name: '芒果冰沙',
+                category: 'drink',
+                sales: 2890,
+                price: 25,
+                originalPrice: 30,
+                image: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?w=400',
+                desc: '新鲜芒果，冰爽细腻，夏日清凉首选'
+            },
+            {
+                id: 'd10',
+                name: '薯条拼盘',
+                category: 'snack',
+                sales: 3450,
+                price: 22,
+                originalPrice: 26,
+                image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400',
+                desc: '金黄酥脆，配上番茄酱，美味难挡'
+            },
+            {
+                id: 'd11',
+                name: '牛肉面',
+                category: 'main',
+                sales: 2670,
+                price: 35,
+                originalPrice: 40,
+                image: 'https://images.unsplash.com/photo-1550304943-4f24f54ddde9?w=400',
+                desc: '汤鲜面滑，牛肉软烂，营养丰富'
+            },
+            {
+                id: 'd12',
+                name: '柠檬茶',
+                category: 'drink',
+                sales: 4120,
+                price: 15,
+                originalPrice: 18,
+                image: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400',
+                desc: '新鲜柠檬，清爽解腻，酸甜可口'
+            }
+        ];
+        
+        let currentCategory = 'all';
+        let searchKeyword = '';
+        let cart = [];
+        let currentUser = null;
+        
+        // ==================== 页面初始化 ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            initPage();
+        });
+        
+        function initPage() {
+            loadUserData();
+            loadCartData();
+            renderMenuGrid();
+            updateCartBadge();
+        }
+        
+        // ==================== 用户和购物车数据 ====================
+        function loadUserData() {
+            const userData = localStorage.getItem('currentUser');
+            currentUser = userData ? JSON.parse(userData) : null;
+            updateUserButton();
+        }
+        
+        function updateUserButton() {
+            const userBtn = document.getElementById('user-btn');
+            if (!userBtn) return;
+            
+            if (currentUser) {
+                userBtn.innerHTML = `<i class="fa fa-user"></i> ${currentUser.username}`;
+                userBtn.onclick = () => window.location.href = '../user/member-index.html';
+            } else {
+                userBtn.innerHTML = `<i class="fa fa-user"></i> 登录`;
+                userBtn.onclick = () => window.location.href = '../user/login.html';
+            }
+        }
+        
+        function loadCartData() {
+            const cartData = localStorage.getItem('cart');
+            cart = cartData ? JSON.parse(cartData) : [];
+        }
+        
+        function saveCartData() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+        
+        function updateCartBadge() {
+            const badge = document.getElementById('cart-badge');
+            if (!badge) return;
+            
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            badge.textContent = totalItems;
+            badge.style.display = totalItems > 0 ? 'flex' : 'none';
+        }
+        
+        // ==================== 菜品渲染 ====================
+        function renderMenuGrid() {
+            const grid = document.getElementById('menu-grid');
+            let filteredDishes = dishes;
+            
+            // 分类筛选
+            if (currentCategory !== 'all') {
+                filteredDishes = filteredDishes.filter(dish => dish.category === currentCategory);
+            }
+            
+            // 搜索筛选
+            if (searchKeyword) {
+                const keyword = searchKeyword.toLowerCase();
+                filteredDishes = filteredDishes.filter(dish => 
+                    dish.name.toLowerCase().includes(keyword) || dish.desc.toLowerCase().includes(keyword)
+                );
+            }
+            
+            if (filteredDishes.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa fa-search"></i>
+                        <h3>暂无相关菜品</h3>
+                        <p>试试其他关键词或分类</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            grid.innerHTML = filteredDishes.map(dish => `
+                <div class="menu-card" onclick="goToDetail('${dish.id}')">
+                    <img src="${dish.image}" alt="${dish.name}" class="menu-card-img">
+                    <div class="menu-card-body">
+                        <h3 class="menu-card-title">${dish.name}</h3>
+                        <div class="menu-card-info">
+                            <span class="menu-sales">
+                                <i class="fa fa-fire"></i>
+                                月销${dish.sales}+
+                            </span>
+                        </div>
+                        <div class="menu-card-footer">
+                            <div class="menu-price">
+                                ¥${dish.price}
+                                <small>¥${dish.originalPrice}</small>
+                            </div>
+                            <button class="add-cart-btn" onclick="event.stopPropagation(); addToCart('${dish.id}')">
+                                加入购物车
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // ==================== 分类筛选 ====================
+        function filterByCategory(category) {
+            currentCategory = category;
+            searchKeyword = '';
+            document.getElementById('search-input').value = '';
+            
+            // 更新分类样式
+            const categoryItems = document.querySelectorAll('.category-item');
+            categoryItems.forEach(item => {
+                if (item.dataset.category === category) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+            
+            // 更新标题
+            const categoryNames = {
+                all: '全部',
+                hot: '热销',
+                main: '主食',
+                snack: '小食',
+                drink: '饮品'
+            };
+            document.querySelector('.menu-header h2').innerHTML = `${categoryNames[category]}<span>菜品</span>`;
+            
+            renderMenuGrid();
+        }
+        
+        // ==================== 搜索功能 ====================
+        function searchDishes() {
+            searchKeyword = document.getElementById('search-input').value.trim();
+            renderMenuGrid();
+        }
+        
+        function handleSearchKeypress(event) {
+            if (event.key === 'Enter') {
+                searchDishes();
+            }
+        }
+        
+        // ==================== 加入购物车 ====================
+        function addToCart(dishId) {
+            if (!currentUser) {
+                showToast('请先登录', 'error');
+                setTimeout(() => {
+                    window.location.href = '../user/login.html';
+                }, 1000);
+                return;
+            }
+            
+            const dish = dishes.find(d => d.id === dishId);
+            if (!dish) return;
+            
+            const existingItem = cart.find(item => item.id === dishId);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    id: dish.id,
+                    name: dish.name,
+                    price: dish.price,
+                    image: dish.image,
+                    quantity: 1
+                });
+            }
+            
+            saveCartData();
+            updateCartBadge();
+            showToast(`${dish.name} 已加入购物车', 'success');
+        }
+        
+        // ==================== 跳转详情页 ====================
+        function goToDetail(dishId) {
+            window.location.href = `dish-detail.html?id=${dishId}`;
+        }
+        
+        // ==================== Toast 提示 ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container') || createToastContainer();
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icon = type === 'success' ? 'check-circle' : 'times-circle';
+            toast.innerHTML = `
+                <i class="fa fa-${icon}"></i>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        function createToastContainer() {
+            const toastDiv = document.createElement('div');
+            toastDiv.id = 'toast-container';
+            toastDiv.className = 'toast-container';
+            document.body.appendChild(toastDiv);
+            return toastDiv;
+        }
+        
+        // 添加滑出动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideOut {
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
